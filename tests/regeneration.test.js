@@ -23,7 +23,7 @@ test('rewrite avoids duplicated instructions, raw review metadata and previous d
   assert.equal(payload.task.revision.userInstruction,'合成一条，以原文明示时间为准');
   assert.equal(payload.outputContract.format,outputMode);
   assert.ok(rewritten[0].content.includes('以用户要求为准'));
-  assert.ok(rewritten[1].content.length<initial[1].content.length);
+  assert.ok(initial[1].content.length<source.length+6000);assert.ok(rewritten[1].content.length<source.length+6000);
   assert.ok(!rewritten[1].content.includes('LOCAL_RAW'));
  }
 });

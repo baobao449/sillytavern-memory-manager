@@ -7,14 +7,14 @@ import {responseProblem} from '../response.js';
 
 const refs={character:{description:'参考设定'},worldBooks:[],memories:[]};
 const sources=[{floor:7,role:'assistant',text:'原文😀'.repeat(15000),raw:'保留在本地的原始消息'}];
-test('actual request builder keeps full materials and repeats selected stage contract in user data',()=>{
+test('actual request builder keeps full materials without repeating full system contract in user data',()=>{
  for(const outputMode of ['json','tags','plain'])for(const level of [1,2,3]){
   const messages=buildSummaryMessages({...DEFAULTS,outputMode},sources,refs,'自定义要求',level>1,level);
   const body=JSON.parse(messages[1].content);
   assert.equal(body.sources[0].text,sources[0].text);assert.equal(body.sources[0].raw,undefined);
-  assert.deepEqual(body.reference,refs);assert.equal(body.task.requirements,messages[0].content);
+  assert.deepEqual(body.reference,refs);assert.notEqual(body.task.requirements,messages[0].content);assert.match(body.task.requirements,/system/);
   assert.equal(body.summaryLevel,level);assert.equal(body.outputContract.format,outputMode);
-  assert.ok(body.task.requirements.includes('自定义要求'));
+  assert.ok(messages[0].content.includes('自定义要求'));
   if(outputMode==='json'){
    const item=JSON.parse(body.outputContract.example).memories[0];
    assert.equal(Object.hasOwn(item,'brief'),level>1);assert.equal(Object.hasOwn(item,'keywords'),true);

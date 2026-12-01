@@ -1,4 +1,4 @@
-import {apiFailure} from './api-errors.js?v=0.7.11';
+import {apiFailure} from './api-errors.js?v=0.7.12';
 // All bodies are read incrementally, including non-streaming JSON, for useful diagnostics.
 export function bodyReader(response,onBytes=()=>{},signal){
  const reader=response.body?.getReader(),decoder=new TextDecoder();let bytes=0,closed=false;
@@ -26,5 +26,5 @@ export async function readCompletion(response,stream,onFirst=async()=>{},onEvent
   if(!seen){if(done)throw Error('流式已结束，但没有模型结果');return raw;}
   if(!done&&!finish)throw Error('流式连接提前结束，未收到完成标志；请查看调用日志');
   return JSON.stringify({choices:[{message:{content},finish_reason:finish||'stop'}],usage});
- }catch(error){error.partialCharacters=[...content].length;error.receivedBytes=body.bytes;throw error;}finally{await body.cancel();body.release();}
+ }catch(error){error.partialContent=content;error.partialRaw=raw;error.partialCharacters=[...content].length;error.receivedBytes=body.bytes;throw error;}finally{await body.cancel();body.release();}
 }

@@ -2,7 +2,7 @@ let installed=false;
 export function installDialogLayout(){
  if(installed)return;installed=true;
  const seen=new WeakSet();
- const prepare=d=>{if(seen.has(d))return;seen.add(d);
+ const prepare=d=>{if(seen.has(d)||d.dataset.smmLayout==='ready')return;seen.add(d);
   const root=d.querySelector(':scope > form')||d;
   const buttons=[...root.children].filter(e=>e.matches('footer,.smm-actions,button')&&!e.matches('[data-generate]'));
   if(!buttons.length)return;

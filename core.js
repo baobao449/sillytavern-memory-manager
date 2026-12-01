@@ -1,14 +1,14 @@
-import {coveredFloors} from './session-state.js?v=0.7.11';
-import {STRONG_PROMPTS} from './strong-prompts.js?v=0.7.11';
-import {JSON_RULES,DEDUP_RULES} from './output-contract.js?v=0.7.11';
-import {summaryLengthRule,summaryLevelLabel} from './summary-rules.js?v=0.7.11';
-import {STAGE_RULES} from './stage-rules.js?v=0.7.11';
-import {quoteChecks,floorLabel} from './memory-tools.js?v=0.7.11';
-import {EXPANSIONS} from './prompt-library.js?v=0.7.11';
-import {formatExample,formatInstruction,parseAlternative} from './formats.js?v=0.7.11';
-import {parseResponse,responseProblem,JSON_RECOVERED} from './response.js?v=0.7.11';
+import {coveredFloors} from './session-state.js?v=0.7.12';
+import {STRONG_PROMPTS} from './strong-prompts.js?v=0.7.12';
+import {JSON_RULES,DEDUP_RULES} from './output-contract.js?v=0.7.12';
+import {summaryLengthRule,summaryLevelLabel} from './summary-rules.js?v=0.7.12';
+import {STAGE_RULES} from './stage-rules.js?v=0.7.12';
+import {quoteChecks,floorLabel} from './memory-tools.js?v=0.7.12';
+import {EXPANSIONS} from './prompt-library.js?v=0.7.12';
+import {formatExample,formatInstruction,parseAlternative} from './formats.js?v=0.7.12';
+import {parseResponse,responseProblem,JSON_RECOVERED} from './response.js?v=0.7.12';
 export const NS = 'st_memory_manager';
-export const VERSION = '0.7.11';
+export const VERSION = '0.7.12';
 let fallbackIdSequence=0;
 export function newId(){
  const crypto=globalThis.crypto;
@@ -65,7 +65,7 @@ export function validateDraft(raw,sources,settings){
  if(!Array.isArray(obj.memories)||!obj.memories.length)throw Error('[字段校验] 没有有效memories条目');
  const allowed=new Map(sources.flatMap(s=>(s.originalFloors||[s.floor]).map(f=>[f,s])));
  return obj.memories.map((m,index)=>{
-  if(!m||typeof m.summary!=='string'||!m.summary.trim())throw Error('[字段校验] 第'+(index+1)+'条缺少摘要');
+  if(!m||typeof m.summary!=='string'||!m.summary.trim())throw Error('[字段校验] 第'+(index+1)+'条缺少摘要：memories['+index+'].summary 需要非空字符串，实际为 '+(m===null?'null':typeof m?.summary)+'；现有字段：'+Object.keys(m&&typeof m==='object'?m:{}).join('、')+'。可查看AI原始回复并本地整理草稿。');
   const claimedSources=Array.isArray(m.sources)?[...m.sources]:[];let sourceWarning='';if(!Array.isArray(m.sources)||!m.sources.length||m.sources.some(x=>!Number.isInteger(x)||!allowed.has(x))){if(!settings.allowSourceMismatch)throw Error('[来源校验] 第'+(index+1)+'条来源楼层无效，允许楼层：'+sources.map(s=>s.floor).join('、'));const valid=Array.isArray(m.sources)?m.sources.filter(x=>Number.isInteger(x)&&allowed.has(x)):[];m={...m,sources:valid.length?valid:[...allowed.keys()]};sourceWarning='模型返回的来源编号未完全匹配，本条按实际输入材料范围保留，请人工核对；未采用材料范围外的编号。';}
   const details={},quoteSources=sources.filter(s=>s.role==='assistant'||s.role==='memory'),checks=settings.modes.quotes==='off'?[]:quoteChecks(m.details?.quotes,quoteSources,m.sources);
   for(const k of Object.keys(FIELDS))if(k!=='quotes'&&settings.modes[k]==='separate'&&typeof m.details?.[k]==='string'&&m.details[k].trim())details[k]=m.details[k].trim();

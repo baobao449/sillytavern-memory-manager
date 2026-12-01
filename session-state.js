@@ -1,7 +1,19 @@
+import {recoveryPut,recoveryGet,clearRecoveryChat} from './reply-store.js?v=0.7.12';
 // Local per-chat recovery, never contains API keys.
 const prefix='st_memory_manager:session:';
-export function saveSession(chat,value){localStorage.setItem(prefix+chat,JSON.stringify({...value,schema:1,at:Date.now()}));}
-export function loadSession(chat){try{const v=JSON.parse(localStorage.getItem(prefix+chat)||'null');return v?.schema===1?v:null;}catch{return null;}}
+const sessions=new Map(),writes=new Map(),dirty=new Set();
+export function saveSession(chat,value){
+ const row={...value,schema:1,at:Date.now()};sessions.set(chat,row);
+ if(!globalThis.indexedDB){localStorage.setItem(prefix+chat,JSON.stringify(row));return Promise.resolve();}
+ dirty.add(chat);if(writes.has(chat))return writes.get(chat);
+ const write=(async()=>{try{while(dirty.has(chat)){await new Promise(r=>setTimeout(r,50));dirty.delete(chat);const snapshot=structuredClone(sessions.get(chat));await recoveryPut('sessions',{id:chat,value:snapshot});}try{localStorage.removeItem(prefix+chat);}catch{}}finally{writes.delete(chat);}})();writes.set(chat,write);return write;
+}
+export function loadSession(chat){if(sessions.has(chat))return sessions.get(chat);try{const v=JSON.parse(localStorage.getItem(prefix+chat)||'null');return v?.schema===1?v:null;}catch{return null;}}
+export async function loadSessionAsync(chat){
+ await writes.get(chat)?.catch(()=>{});
+ try{const row=await recoveryGet('sessions',chat);if(row?.value?.schema===1){sessions.set(chat,row.value);return row.value;}}catch{}
+ return loadSession(chat);
+}
 export function coveredFloors(store){
  const reopened=new Set(store.reopenedFloors||[]),batches=store.batches||[];
  const knownRanges=new Set(batches.filter(b=>b.level===1).flatMap(b=>b.selectedFloors||b.floors||[]));
@@ -16,4 +28,9 @@ export function cleanConfiguration(value){
  const blocked=/^(?:.*(?:key|secret|password|token|baseurl|endpoint|proxy|connection|credential).*|model|checkmodel|repairmodel|profiles|attics|booksByCharacter|worldBooks)$/i;
  const walk=v=>Array.isArray(v)?v.map(walk):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).filter(([k])=>!blocked.test(k)||['keywordRule','keywordMin','keywordCase','keywordWindow','keywords','rememberKeys'].includes(k)).map(([k,x])=>[k,walk(x)])):v;
  return walk(value);
+}
+
+export async function clearSession(chat){
+ await writes.get(chat)?.catch(()=>{});dirty.delete(chat);sessions.delete(chat);localStorage.removeItem(prefix+chat);
+ if(globalThis.indexedDB)await clearRecoveryChat(chat);
 }
