@@ -1,4 +1,4 @@
-import {escapeHtml as h} from './core.js?v=0.7.12';
+import {escapeHtml as h} from './core.js?v=0.7.13';
 export function validateKeywordRows(data,items){
  if(!Array.isArray(data?.items))throw Error('关键词返回缺少items列表，可查看AI原始回复');
  const allowed=new Set(items.map(m=>m.id)),seen=new Set();

@@ -6,7 +6,7 @@ import {DEFAULTS,summaryPrompt,validateDraft} from '../core.js';
 import {operationSchema} from '../output-contract.js';
 import {parseResponse} from '../response.js';
 import {parseAlternative} from '../formats.js';
-import {recoverReply,recoveryMemories} from '../reply-recovery.js';
+import {recoverReply,recoveryMemories,mergeRecoveryIntoSummary,recoveryReadable} from '../reply-recovery.js';
 import {readCompletion} from '../stream-reader.js';
 import {readNative} from '../native-api.js';
 import {ApiClient} from '../connection.js';
@@ -35,11 +35,11 @@ test('nested or duplicate alternative records cannot silently merge two memories
  assert.throws(()=>parseAlternative('=== STM4条目 ===\n摘要：A\n摘要：B\n=== STM4结束 ===','plain'),/重复/);
  assert.throws(()=>validateDraft('{"memories":[{"summary":{"text":"nested"}}]}',[],DEFAULTS),/memories\[0\].summary.*object/);
 });
-test('bulk recovery preserves configured fields and does not silently discard disabled/unmapped text',()=>{
+test('bulk recovery preserves configured fields and carries optional unassigned text into summary',()=>{
  const s={modes:{characters:'separate',promises:'inline',time:'off'}};
  const parsed=recoverReply('```json\n{"memories":[{"标题":"一","摘要":"A","details":{"characters":"阿宁：使者","promises":"赴约","time":"晚"},"sources":[120]},{"summary":"B","details":{"characters":"乙：守卫"}}]}\n```',s);
  assert.equal(parsed.rows.length,2);assert.equal(parsed.rows[0].details.characters,'阿宁：使者');assert.match(parsed.rows[0].unmapped,/promises/);assert.match(parsed.rows[0].unmapped,/time/);assert.deepEqual(parsed.rows[0].claimedSources,[120]);
- assert.throws(()=>recoveryMemories(parsed.rows,s),/未分配/);parsed.rows[0].unmapped='';const rows=recoveryMemories(parsed.rows,s);assert.deepEqual(rows[0].details,{characters:'阿宁：使者'});assert.equal(rows.length,2);assert.ok(!('sources'in rows[0]));
+ parsed.rows[0].keywords='约定';parsed.rows[1].title='乙归来';parsed.rows[1].keywords='返回';const rows=recoveryMemories(parsed.rows,s);assert.deepEqual(rows[0].details,{characters:'阿宁：使者'});assert.match(rows[0].summary,/未分配内容：/);assert.equal(rows.length,2);assert.ok(!('sources'in rows[0]));
  const prose=recoverReply('记忆1\n标题：赴约\n摘要：甲赴约\n人物：甲：使者\n记忆2\n摘要：乙归来',s);assert.equal(prose.rows.length,2);assert.equal(prose.rows[1].summary,'乙归来');
  const unknown=recoverReply('模型道歉文字，不是结构',s);assert.equal(unknown.rows[0].summary,'');assert.match(unknown.rows[0].unmapped,/道歉/);
 });
@@ -52,10 +52,15 @@ test('log quota failure never retries or prevents a valid model response; captur
  try{const c=new ApiClient(()=>({...DEFAULTS,model:'x',baseUrl:'https://example.invalid/v1',retries:2}),async()=>{throw Error('quota');},()=>({chatId:'test',characterId:0,getRequestHeaders:()=>({})}));c.key='private-key';c.taskId='task';assert.equal(await c.request('keywords',[]),'{"items":[]}');assert.equal(calls,1);assert.equal(c.lastReply.task,'task');assert.equal(c.lastReply.kind,'keywords');assert.equal(c.lastReply.text,'{"items":[]}');assert.equal(c.lastReply.persisted,false);assert.ok(!JSON.stringify(c.lastReply).includes(c.key));}finally{global.fetch=original;}
 });
 
-test('duplicate JSON fields cannot overwrite earlier summaries; empty optional fields do not block recovery',()=>{
+test('duplicate JSON fields cannot overwrite earlier summaries; recovery requires title, summary, and keywords only',()=>{
  assert.throws(()=>parseResponse('{"memories":[{"summary":"A","summary":"B"}]}'),/重复/);
- const s={modes:{}};const parsed=recoverReply('{"memories":[{"summary":"A","excerpt":"","statusUpdates":[]}]}',s);
- assert.equal(parsed.rows[0].unmapped,'');assert.equal(recoveryMemories(parsed.rows,s)[0].summary,'A');
+ const s={modes:{}};const parsed=recoverReply('{"memories":[{"title":"标题","summary":"A","keywords":["关键词"],"excerpt":"","statusUpdates":[]}]}',s);
+ assert.equal(parsed.rows[0].unmapped,'');const row=recoveryMemories(parsed.rows,s)[0];assert.equal(row.summary,'A');assert.deepEqual(row.keywords,['关键词']);assert.throws(()=>recoveryMemories([{title:'',summary:'A',keywords:'K',details:{}}],s),/标题不能为空/);assert.throws(()=>recoveryMemories([{title:'T',summary:'',keywords:'K',details:{}}],s),/摘要不能为空/);assert.throws(()=>recoveryMemories([{title:'T',summary:'A',keywords:'',details:{}}],s),/关键词不能为空/);
+});
+test('recovery reading mode is plain text and one-click merge keeps title/keywords separate',()=>{
+ const settings={modes:{characters:'separate',promises:'separate'}};const row={title:'标题',summary:'主摘要',brief:'简述',keywords:'关键词',details:{characters:'人物：身份',promises:'约定：赴约'},extraFields:[{label:'补充',value:'补充内容'}],unmapped:''};
+ const readable=recoveryReadable([row],settings);assert.match(readable,/标题：标题/);assert.match(readable,/人物：人物：身份/);assert.doesNotMatch(readable,/\{"title"/);
+ mergeRecoveryIntoSummary(row,settings);assert.equal(row.title,'标题');assert.equal(row.keywords,'关键词');assert.match(row.summary,/人物：人物：身份/);assert.match(row.summary,/约定与任务：约定：赴约/);assert.match(row.summary,/补充：补充内容/);assert.equal(row.details.characters,undefined);assert.equal(row.extraFields.length,0);
 });
 
 test('alternative record boundaries reject stray or incomplete content instead of silently dropping it',()=>{

@@ -330,3 +330,8 @@ html[data-smm-theme=tavern],#smm-panel[data-theme=tavern]{
 .smm-reply-modal .smm-recovery-row-tools{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
 .smm-reply-modal [role=alert]{color:inherit;font-weight:600;overflow-wrap:anywhere}
 @media(max-width:600px){.smm-reply-modal.smm-fixed-dialog{height:92dvh;max-height:92dvh;width:96vw}.smm-reply-modal>.smm-dialog-footer{padding:8px}.smm-reply-modal .smm-recovery-selection{top:-12px}.smm-reply-modal button{font-size:.83em}}
+
+/* Keep memory selection independent from the expandable summary control. */
+#smm-panel .smm-card{position:relative;padding-left:42px}
+#smm-panel .smm-card>[data-pick]{position:absolute;left:13px;top:17px;z-index:2;width:20px;height:20px;margin:0;cursor:pointer;touch-action:manipulation;accent-color:var(--smm-accent)}
+@media(max-width:600px){#smm-panel .smm-card>[data-pick]{left:10px;top:14px;width:22px;height:22px}}

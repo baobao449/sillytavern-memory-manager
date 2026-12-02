@@ -1,14 +1,14 @@
-import {coveredFloors} from './session-state.js?v=0.7.12';
-import {STRONG_PROMPTS} from './strong-prompts.js?v=0.7.12';
-import {JSON_RULES,DEDUP_RULES} from './output-contract.js?v=0.7.12';
-import {summaryLengthRule,summaryLevelLabel} from './summary-rules.js?v=0.7.12';
-import {STAGE_RULES} from './stage-rules.js?v=0.7.12';
-import {quoteChecks,floorLabel} from './memory-tools.js?v=0.7.12';
-import {EXPANSIONS} from './prompt-library.js?v=0.7.12';
-import {formatExample,formatInstruction,parseAlternative} from './formats.js?v=0.7.12';
-import {parseResponse,responseProblem,JSON_RECOVERED} from './response.js?v=0.7.12';
+import {coveredFloors} from './session-state.js?v=0.7.13';
+import {STRONG_PROMPTS} from './strong-prompts.js?v=0.7.13';
+import {JSON_RULES,DEDUP_RULES} from './output-contract.js?v=0.7.13';
+import {summaryLengthRule,summaryLevelLabel} from './summary-rules.js?v=0.7.13';
+import {STAGE_RULES} from './stage-rules.js?v=0.7.13';
+import {quoteChecks,floorLabel} from './memory-tools.js?v=0.7.13';
+import {EXPANSIONS} from './prompt-library.js?v=0.7.13';
+import {formatExample,formatInstruction,parseAlternative} from './formats.js?v=0.7.13';
+import {parseResponse,responseProblem,JSON_RECOVERED} from './response.js?v=0.7.13';
 export const NS = 'st_memory_manager';
-export const VERSION = '0.7.12';
+export const VERSION = '0.7.13';
 let fallbackIdSequence=0;
 export function newId(){
  const crypto=globalThis.crypto;

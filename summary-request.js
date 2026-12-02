@@ -1,6 +1,6 @@
-import {STATUS_UPDATE_RULES} from './status-updates.js?v=0.7.12';
-import {summaryPrompt,outputFormat} from './core.js?v=0.7.12';
-import {TASK_BOUNDARY,NO_RETELL} from './material-policy.js?v=0.7.12';
+import {STATUS_UPDATE_RULES} from './status-updates.js?v=0.7.13';
+import {summaryPrompt,outputFormat} from './core.js?v=0.7.13';
+import {TASK_BOUNDARY,NO_RETELL} from './material-policy.js?v=0.7.13';
 
 // This same builder is used by request preview and the actual request.
 export function buildSummaryMessages(s,sources,refs,temporary='',parents=false,level=1,rewrite=null,workflow=''){
