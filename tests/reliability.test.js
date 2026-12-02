@@ -6,7 +6,7 @@ import {DEFAULTS,summaryPrompt,validateDraft} from '../core.js';
 import {operationSchema} from '../output-contract.js';
 import {parseResponse} from '../response.js';
 import {parseAlternative} from '../formats.js';
-import {recoverReply,recoveryMemories,mergeRecoveryIntoSummary,recoveryReadable} from '../reply-recovery.js';
+import {recoverReply,recoveryMemories,mergeRecoveryIntoSummary,recoveryReadable,recoveryParentMatches} from '../reply-recovery.js';
 import {canRecoverReply,recoveryDialog} from '../reply-dialog.js';
 import {readCompletion} from '../stream-reader.js';
 import {readNative} from '../native-api.js';
@@ -66,6 +66,16 @@ test('recovery reading mode is plain text and one-click merge keeps title/keywor
 test('only summary replies and summary-format repairs can become memory drafts',()=>{
  assert.equal(canRecoverReply({kind:'summary'}),true);assert.equal(canRecoverReply({kind:'repair'}),true);
  for(const kind of ['check','check-repair','keywords','unknown',undefined]){assert.equal(canRecoverReply({kind}),false);assert.throws(()=>recoveryDialog({kind,text:'{}'},{modes:{}},()=>{}),/仅总结回复/);}
+});
+
+test('failed second, later, and continued merges can relink unchanged source memories for normal approval',()=>{
+ const parent={id:'p2',title:'先前归纳',summary:'已确认事实',brief:'短版',details:{promises:'赴约'},kind:'long',level:2,status:'active',locked:false,sources:[10,11],selectedFloors:[10,11],parentIds:['a','b']};
+ const snapshot=structuredClone(parent);
+ assert.deepEqual(recoveryParentMatches([parent],['p2'],[snapshot]),[parent]);
+ assert.deepEqual(recoveryParentMatches([parent],['p2'],[]),[]);
+ assert.deepEqual(recoveryParentMatches([{...parent,summary:'已被修改'}],['p2'],[snapshot]),[]);
+ const continued={...parent,id:'p3',kind:'fixed',level:3};
+ assert.deepEqual(recoveryParentMatches([continued],['p3'],[structuredClone(continued)]),[continued]);
 });
 
 test('alternative record boundaries reject stray or incomplete content instead of silently dropping it',()=>{

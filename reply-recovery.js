@@ -1,9 +1,10 @@
-import {parseResponse} from './response.js?v=0.7.14';
-import {parseAlternative,LABELS} from './formats.js?v=0.7.14';
+import {parseResponse} from './response.js?v=0.7.15';
+import {parseAlternative,LABELS} from './formats.js?v=0.7.15';
 const aliases={摘要:'summary',剧情摘要:'summary',记忆摘要:'summary',正文:'summary',内容:'summary',content:'summary',text:'summary',description:'summary',标题:'title',名称:'title',关键词:'keywords',来源:'sources',楼层:'sources',人物栏:'characters',约定:'promises',待办:'unresolved',未定事件:'unresolved',地点:'place'};
 for(const [key,label] of Object.entries(LABELS)){aliases[label]=key;aliases[key]=key;}
 const text=v=>typeof v==='string'?v:v==null?'':JSON.stringify(v,null,2);
 export function recoveryFields(settings){return ['title','summary','brief','keywords',...Object.keys(settings.modes||{}).filter(k=>settings.modes[k]==='separate')];}
+export function recoveryParentMatches(candidates,parentIds,snapshots){const expected=new Map((snapshots||[]).map(m=>[m.id,m]));return (candidates||[]).filter(m=>parentIds?.includes(m.id)&&expected.has(m.id)&&JSON.stringify({id:m.id,title:m.title,summary:m.summary,brief:m.brief,details:m.details,kind:m.kind,level:m.level,status:m.status,locked:m.locked,sources:m.sources,selectedFloors:m.selectedFloors,parentIds:m.parentIds})===JSON.stringify(expected.get(m.id)));}
 export function mergeRecoveryIntoSummary(row,settings){const blocks=[row.summary,row.brief?`简述：${row.brief}`:'',...Object.keys(settings.modes||{}).filter(k=>settings.modes[k]==='separate').map(k=>row.details?.[k]?`${LABELS[k]||k}：${row.details[k]}`:''),(row.unmapped||'').trim()?`未分配内容：${row.unmapped.trim()}`:'',...(row.extraFields||[]).map(x=>x.value?.trim()?`${x.label||'其他栏目'}：${x.value.trim()}`:'')].filter(Boolean);row.summary=blocks.join('\n\n');row.brief='';row.unmapped='';row.extraFields=[];row.details=Object.fromEntries(Object.entries(row.details||{}).filter(([k])=>settings.modes?.[k]!=='separate'));return row.summary;}
 export function recoveryReadable(rows,settings){return rows.map((r,i)=>['标题：'+(r.title||''),r.summary,...Object.keys(settings.modes||{}).filter(k=>settings.modes[k]==='separate').map(k=>r.details?.[k]?`${LABELS[k]||k}：${r.details[k]}`:''),r.brief?`简述：${r.brief}`:'',...(r.extraFields||[]).map(x=>x.value?`${x.label||'其他栏目'}：${x.value}`:''),r.unmapped?`未分配内容：${r.unmapped}`:'','关键词：'+(r.keywords||'')].filter(Boolean).join('\n\n')).join('\n\n────────\n\n');}
 export function normalizeRecoveryItem(value,settings){

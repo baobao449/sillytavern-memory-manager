@@ -1,4 +1,4 @@
-import {escapeHtml as h} from './core.js?v=0.7.14';
+import {escapeHtml as h} from './core.js?v=0.7.15';
 
 const KEY='st_memory_manager:launchers';
 const DEFAULT_COLOR='#000000';
