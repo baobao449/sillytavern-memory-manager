@@ -1,8 +1,8 @@
-import {captureReply,replyChat} from './reply-store.js?v=0.7.13';
-import {apiFailure,emptyCompletion} from './api-errors.js?v=0.7.13';
-import {nativeRequest,canonicalNative,readNative} from './native-api.js?v=0.7.13';
-import {operationSchema} from './output-contract.js?v=0.7.13';
-import {readCompletion} from './stream-reader.js?v=0.7.13';
+import {captureReply,replyChat} from './reply-store.js?v=0.7.14';
+import {apiFailure,emptyCompletion} from './api-errors.js?v=0.7.14';
+import {nativeRequest,canonicalNative,readNative} from './native-api.js?v=0.7.14';
+import {operationSchema} from './output-contract.js?v=0.7.14';
+import {readCompletion} from './stream-reader.js?v=0.7.14';
 export class ApiClient {
  constructor(settings,log,context){this.settings=settings;this.log=async(...args)=>{try{return await log(...args);}catch(e){this.logFailure=String(e.message||e);}};this.context=context;this.key='';this.controller=null;this.cachedModels=null;}
  cancel(){this.controller?.abort('cancelled');}

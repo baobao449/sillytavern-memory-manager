@@ -1,5 +1,5 @@
-import {parseResponse} from './response.js?v=0.7.13';
-import {parseAlternative,LABELS} from './formats.js?v=0.7.13';
+import {parseResponse} from './response.js?v=0.7.14';
+import {parseAlternative,LABELS} from './formats.js?v=0.7.14';
 const aliases={摘要:'summary',剧情摘要:'summary',记忆摘要:'summary',正文:'summary',内容:'summary',content:'summary',text:'summary',description:'summary',标题:'title',名称:'title',关键词:'keywords',来源:'sources',楼层:'sources',人物栏:'characters',约定:'promises',待办:'unresolved',未定事件:'unresolved',地点:'place'};
 for(const [key,label] of Object.entries(LABELS)){aliases[label]=key;aliases[key]=key;}
 const text=v=>typeof v==='string'?v:v==null?'':JSON.stringify(v,null,2);

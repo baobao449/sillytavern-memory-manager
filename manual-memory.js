@@ -1,4 +1,4 @@
-import {escapeHtml as h} from './core.js?v=0.7.13';
+import {escapeHtml as h} from './core.js?v=0.7.14';
 
 export function manualMemoryDialog(onSave){
  return new Promise(resolve=>{

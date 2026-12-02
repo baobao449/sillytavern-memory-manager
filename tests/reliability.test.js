@@ -7,6 +7,7 @@ import {operationSchema} from '../output-contract.js';
 import {parseResponse} from '../response.js';
 import {parseAlternative} from '../formats.js';
 import {recoverReply,recoveryMemories,mergeRecoveryIntoSummary,recoveryReadable} from '../reply-recovery.js';
+import {canRecoverReply,recoveryDialog} from '../reply-dialog.js';
 import {readCompletion} from '../stream-reader.js';
 import {readNative} from '../native-api.js';
 import {ApiClient} from '../connection.js';
@@ -61,6 +62,10 @@ test('recovery reading mode is plain text and one-click merge keeps title/keywor
  const settings={modes:{characters:'separate',promises:'separate'}};const row={title:'标题',summary:'主摘要',brief:'简述',keywords:'关键词',details:{characters:'人物：身份',promises:'约定：赴约'},extraFields:[{label:'补充',value:'补充内容'}],unmapped:''};
  const readable=recoveryReadable([row],settings);assert.match(readable,/标题：标题/);assert.match(readable,/人物：人物：身份/);assert.doesNotMatch(readable,/\{"title"/);
  mergeRecoveryIntoSummary(row,settings);assert.equal(row.title,'标题');assert.equal(row.keywords,'关键词');assert.match(row.summary,/人物：人物：身份/);assert.match(row.summary,/约定与任务：约定：赴约/);assert.match(row.summary,/补充：补充内容/);assert.equal(row.details.characters,undefined);assert.equal(row.extraFields.length,0);
+});
+test('only summary replies and summary-format repairs can become memory drafts',()=>{
+ assert.equal(canRecoverReply({kind:'summary'}),true);assert.equal(canRecoverReply({kind:'repair'}),true);
+ for(const kind of ['check','check-repair','keywords','unknown',undefined]){assert.equal(canRecoverReply({kind}),false);assert.throws(()=>recoveryDialog({kind,text:'{}'},{modes:{}},()=>{}),/仅总结回复/);}
 });
 
 test('alternative record boundaries reject stray or incomplete content instead of silently dropping it',()=>{

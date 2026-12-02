@@ -1,4 +1,4 @@
-import {NO_RETELL} from './material-policy.js?v=0.7.13';
+import {NO_RETELL} from './material-policy.js?v=0.7.14';
 // Workflow rules are shared by UI, request assembly and automatic summary scheduling.
 export function summaryLevelLabel(level){return ({0:'手动记忆',1:'首次总结',2:'二次总结',3:'长期归纳'})[level]||'首次总结';}
 export function summaryLengthRule(settings,temporary=''){
